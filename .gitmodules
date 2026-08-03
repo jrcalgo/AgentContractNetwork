@@ -1,0 +1,6 @@
+[submodule "externals/ciac-compiler"]
+	path = externals/ciac-compiler
+	url = https://github.com/jrcalgo/ciac-compiler.git
+[submodule "externals/agent-memory-mesh"]
+	path = externals/agent-memory-mesh
+	url = https://github.com/jrcalgo/agent-memory-mesh.git
