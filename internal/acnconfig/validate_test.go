@@ -78,3 +78,60 @@ func TestNodeValidate(t *testing.T) {
 	n.Node.MeshMode = "weird"
 	require.Error(t, ValidateNode(&n))
 }
+
+func TestUnknownAdapterInModelsRejected(t *testing.T) {
+	cfg := Defaults()
+	cfg.Network.Name = "x"
+	cfg.Adapters.Models = map[string]string{"not-real": "m"}
+	err := ValidateNetwork(&cfg)
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "adapters.models")
+}
+
+func TestUnknownAdapterInPreferenceRejected(t *testing.T) {
+	cfg := Defaults()
+	cfg.Network.Name = "x"
+	cfg.Adapters.Preference = []string{"not-real"}
+	err := ValidateNetwork(&cfg)
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "adapters.preference")
+}
+
+func TestEmptyModelValueRejected(t *testing.T) {
+	cfg := Defaults()
+	cfg.Network.Name = "x"
+	cfg.Adapters.Models = map[string]string{"claude": "  "}
+	err := ValidateNetwork(&cfg)
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "non-empty")
+}
+
+func TestAgentOutputEnum(t *testing.T) {
+	n := DefaultNode("h")
+	for _, v := range []string{"", "quiet", "attached"} {
+		n.Node.AgentOutput = v
+		require.NoError(t, ValidateNode(&n), v)
+	}
+	n.Node.AgentOutput = "loud"
+	require.Error(t, ValidateNode(&n))
+}
+
+func TestNodeGenericModelRequiresFlag(t *testing.T) {
+	n := DefaultNode("h")
+	n.Adapters["generic"] = AdapterBinCfg{Bin: "mycli", Model: "local"}
+	err := ValidateNode(&n)
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "model_flag")
+}
+
+func TestModelsRoundTrip(t *testing.T) {
+	cfg := Defaults()
+	cfg.Network.Name = "notes-factory"
+	cfg.Adapters.Models = map[string]string{"claude": "claude-sonnet-4"}
+	dir := t.TempDir()
+	path := filepath.Join(dir, "network.yaml")
+	require.NoError(t, SaveNetwork(path, &cfg))
+	loaded, err := LoadNetwork(path)
+	require.NoError(t, err)
+	require.Equal(t, "claude-sonnet-4", loaded.Adapters.Models["claude"])
+}

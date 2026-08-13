@@ -45,6 +45,10 @@ func runUp(cmd *cobra.Command, args []string) error {
 	}
 	defer rc.Close()
 
+	if _, err := requireAdapter(rc.Network, rc.Node, ""); err != nil {
+		return err
+	}
+
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
 
@@ -120,7 +124,7 @@ func runUp(cmd *cobra.Command, args []string) error {
 
 	self, _ := os.Executable()
 	for _, role := range rc.Node.Node.Roles {
-		argv := []string{self, "role", "run", "--role", role}
+		argv := []string{self, "role", "run", "--role", role, "--attach=false"}
 		if flagNetwork != "" {
 			argv = append(argv, "--network", flagNetwork)
 		}
@@ -129,6 +133,14 @@ func runUp(cmd *cobra.Command, args []string) error {
 		}
 		env := append(os.Environ(), "ACN_RUNTIME="+version.Version)
 		_ = sup.Start(ctx, "role-"+role, argv, env)
+	}
+	if len(rc.Node.Node.Roles) > 0 {
+		hint := "role agents run quiet under acn up; for a live agent view run:\n  acn role run --role " + rc.Node.Node.Roles[0] + " --attach"
+		if rootLogger != nil {
+			rootLogger.Info(hint)
+		} else {
+			fmt.Println(hint)
+		}
 	}
 
 	pidFile := filepath.Join(homeACN(), "acn.pid")

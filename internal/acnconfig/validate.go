@@ -150,6 +150,21 @@ func ValidateNetwork(c *NetworkConfig) error {
 		ve.add("observability.log_level", c.Observability.LogLevel, "must be debug|info|warn|error")
 	}
 
+	for i, name := range c.Adapters.Preference {
+		if !KnownAdapters[name] {
+			ve.add(fmt.Sprintf("adapters.preference[%d]", i), name, "must be a known adapter")
+		}
+	}
+	for name, model := range c.Adapters.Models {
+		if !KnownAdapters[name] {
+			ve.add("adapters.models."+name, name, "must be a known adapter")
+			continue
+		}
+		if strings.TrimSpace(model) == "" {
+			ve.add("adapters.models."+name, model, "must be non-empty")
+		}
+	}
+
 	return ve.ok()
 }
 
@@ -164,8 +179,26 @@ func ValidateNode(c *NodeConfig) error {
 	default:
 		ve.add("node.mesh_mode", c.Node.MeshMode, "must be client|daemon")
 	}
-	if c.Node.PolicySigner && c.Node.DeployExecutor {
-		// Allowed but unusual; warn via message only if both true — plan allows same binary.
+	switch c.Node.AgentOutput {
+	case "", "quiet", "attached":
+	default:
+		ve.add("node.agent_output", c.Node.AgentOutput, "must be quiet|attached")
+	}
+	for name, a := range c.Adapters {
+		if !KnownAdapters[name] {
+			ve.add("adapters."+name, name, "must be a known adapter")
+			continue
+		}
+		if strings.TrimSpace(a.Model) != "" {
+			flag := a.ModelFlag
+			if flag == "" {
+				flag = DefaultModelFlags[name]
+			}
+			if flag == "" {
+				ve.add("adapters."+name+".model_flag", a.ModelFlag,
+					"required when model is set and adapter has no default model flag")
+			}
+		}
 	}
 	return ve.ok()
 }

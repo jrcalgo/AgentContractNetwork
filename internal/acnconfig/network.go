@@ -143,10 +143,11 @@ type RuntimeSection struct {
 }
 
 type AdaptersSection struct {
-	Preference []string           `yaml:"preference" json:"preference"`
-	Timeout    Duration      `yaml:"timeout" json:"timeout"`
-	Budget     AdapterBudget      `yaml:"budget" json:"budget"`
-	Generic    GenericAdapterCfg  `yaml:"generic" json:"generic"`
+	Preference []string          `yaml:"preference" json:"preference"`
+	Models     map[string]string `yaml:"models" json:"models"` // adapter name -> model id
+	Timeout    Duration          `yaml:"timeout" json:"timeout"`
+	Budget     AdapterBudget     `yaml:"budget" json:"budget"`
+	Generic    GenericAdapterCfg `yaml:"generic" json:"generic"`
 }
 
 type AdapterBudget struct {

@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"time"
@@ -36,8 +37,9 @@ type Config struct {
 	Epoch     int64
 	Name      string
 	Runtime   string
-	Worktrees string
-	CiacFile  string
+	Worktrees   string
+	CiacFile    string
+	AgentOutput io.Writer // non-nil streams the coding agent session
 }
 
 // Loop is the role agent main loop.
@@ -98,7 +100,9 @@ func (l *Loop) RunOnce(ctx context.Context, goal wire.IntentGoal, scope string) 
 	defer func() { _ = l.Cfg.Repo.WorktreeRemove(wt) }()
 
 	prompt := buildPrompt(l.Cfg.Bundle, goal, scope)
-	if _, err := l.Cfg.Adapter.Run(ctx, adapter.RunRequest{Dir: wt, Prompt: prompt, Timeout: 10 * time.Minute}); err != nil {
+	if _, err := l.Cfg.Adapter.Run(ctx, adapter.RunRequest{
+		Dir: wt, Prompt: prompt, Timeout: 10 * time.Minute, Output: l.Cfg.AgentOutput,
+	}); err != nil {
 		return nil, err
 	}
 

@@ -13,15 +13,25 @@ import (
 
 // Report is the machine-readable doctor output.
 type Report struct {
-	JSONVersion int            `json:"json_version"`
-	Command     string         `json:"command"`
-	Success     bool           `json:"success"`
-	Version     string         `json:"version"`
-	Git         GitInfo        `json:"git"`
-	Tools       ToolsInfo      `json:"tools"`
-	Adapters    []AdapterInfo  `json:"adapters"`
-	Warnings    []string       `json:"warnings"`
-	Errors      []string       `json:"errors"`
+	JSONVersion int              `json:"json_version"`
+	Command     string           `json:"command"`
+	Success     bool             `json:"success"`
+	Version     string           `json:"version"`
+	Git         GitInfo          `json:"git"`
+	Tools       ToolsInfo        `json:"tools"`
+	Adapters    []AdapterInfo    `json:"adapters"`
+	Selected    *SelectedAdapter `json:"selected,omitempty"`
+	Warnings    []string         `json:"warnings"`
+	Errors      []string         `json:"errors"`
+}
+
+// SelectedAdapter is the resolved coding agent when network+node configs are available.
+type SelectedAdapter struct {
+	Name        string `json:"name"`
+	Bin         string `json:"bin"`
+	Model       string `json:"model,omitempty"`
+	ModelSource string `json:"model_source,omitempty"`
+	Attach      string `json:"attach"` // quiet | attached
 }
 
 type GitInfo struct {
@@ -103,7 +113,8 @@ func Run(dir string) Report {
 		r.Adapters = append(r.Adapters, info)
 	}
 	if !anyAdapter {
-		r.Warnings = append(r.Warnings, "no coding agent CLI found on PATH")
+		r.Errors = append(r.Errors, "E_NO_ADAPTER: no coding agent CLI found on PATH; install cursor-agent, claude, codex, gemini, or opencode (or configure node.yaml adapters / network.yaml adapters.generic.argv)")
+		r.Success = false
 	}
 
 	return r
@@ -187,6 +198,14 @@ func FormatHuman(r Report) string {
 	fmt.Fprintf(&b, "adapters:\n")
 	for _, a := range r.Adapters {
 		fmt.Fprintf(&b, "  - %s (%s): available=%v %s\n", a.Name, a.Bin, a.Available, a.Version)
+	}
+	if r.Selected != nil {
+		model := "(cli default)"
+		if r.Selected.Model != "" {
+			model = fmt.Sprintf("%s (%s)", r.Selected.Model, r.Selected.ModelSource)
+		}
+		fmt.Fprintf(&b, "selected: %s bin=%s model=%s attach=%s\n",
+			r.Selected.Name, r.Selected.Bin, model, r.Selected.Attach)
 	}
 	for _, w := range r.Warnings {
 		fmt.Fprintf(&b, "warning: %s\n", w)

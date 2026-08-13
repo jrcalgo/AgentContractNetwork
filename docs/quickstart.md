@@ -5,7 +5,10 @@
 - Go 1.22+
 - `git`
 - A NATS/JetStream host (`amq daemon` from agent-memory-mesh, or any NATS with JetStream)
-- Optional: `ciac` CLI, and a coding agent CLI (`cursor-agent`, `claude`, `codex`, …)
+- **Required for `acn up` / `propose` / `role`:** a coding agent CLI on `PATH` (`cursor-agent`, `claude`, `codex`, `gemini`, or `opencode`), or a configured `node.yaml` / `adapters.generic.argv` binary
+- Optional: `ciac` CLI
+
+Without a coding agent, operational commands fail with `E_NO_ADAPTER`. Use `acn sim` for an in-process demo that does not need a CLI agent.
 
 ## Build
 
@@ -40,6 +43,39 @@ Store the recovery key offline. The policy private key lives under `~/.acn/keys/
 ```
 
 This boots an embedded NATS, two scripted agents, and policyd. A proposal is attested and accepted with no human in the merge path.
+
+## Coding agent model and live view
+
+Governed default in `network.yaml`:
+
+```yaml
+adapters:
+  preference: [cursor, claude, codex]
+  models:
+    claude: claude-sonnet-4-20250514
+```
+
+Per-machine override in `~/.acn/node.yaml`:
+
+```yaml
+node:
+  agent_output: attached   # or quiet
+adapters:
+  claude:
+    bin: claude
+    args: ["-p"]
+    model: claude-opus-4-20250514
+```
+
+Precedence: `--model` flag > node.yaml > network.yaml > CLI default.
+
+```sh
+./bin/acn adapter show --json
+./bin/acn role run --role backend --attach   # waiting screen + live session (display-only)
+./bin/acn propose --role backend --model claude-sonnet-4-20250514 --attach
+```
+
+`acn up` always runs role children quiet; attach from a separate terminal.
 
 ## Manual work cycle
 

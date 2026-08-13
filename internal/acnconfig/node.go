@@ -13,12 +13,15 @@ type NodeSection struct {
 	PolicySigner   bool     `yaml:"policy_signer" json:"policy_signer"`
 	DeployExecutor bool     `yaml:"deploy_executor" json:"deploy_executor"`
 	MeshMode       string   `yaml:"mesh_mode" json:"mesh_mode"` // client | daemon
+	AgentOutput    string   `yaml:"agent_output" json:"agent_output"` // quiet | attached
 	Peers          []string `yaml:"peers" json:"peers"`
 }
 
 type AdapterBinCfg struct {
-	Bin  string   `yaml:"bin" json:"bin"`
-	Args []string `yaml:"args" json:"args"`
+	Bin       string   `yaml:"bin" json:"bin"`
+	Args      []string `yaml:"args" json:"args"`
+	Model     string   `yaml:"model" json:"model"`
+	ModelFlag string   `yaml:"model_flag" json:"model_flag"`
 }
 
 type PathsSection struct {
@@ -31,10 +34,11 @@ type PathsSection struct {
 func DefaultNode(hostname string) NodeConfig {
 	return NodeConfig{
 		Node: NodeSection{
-			Name:     hostname,
-			Roles:    []string{},
-			MeshMode: "client",
-			Peers:    []string{},
+			Name:        hostname,
+			Roles:       []string{},
+			MeshMode:    "client",
+			AgentOutput: "quiet",
+			Peers:       []string{},
 		},
 		Adapters: map[string]AdapterBinCfg{
 			"cursor": {Bin: "cursor-agent", Args: []string{"--print"}},

@@ -42,6 +42,9 @@ func LoadNode(path string) (*NodeConfig, error) {
 	if err := decodeStrict(data, &cfg); err != nil {
 		return nil, fmt.Errorf("parse node config: %w", err)
 	}
+	if cfg.Node.AgentOutput == "" {
+		cfg.Node.AgentOutput = "quiet"
+	}
 	if err := ValidateNode(&cfg); err != nil {
 		return nil, fmt.Errorf("validate node config: %w", err)
 	}
