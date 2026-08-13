@@ -1,0 +1,11 @@
+role: deploy
+version: 1
+subscribes:
+  - acn.intent.>
+  - acn.prop.>
+  - acn.head
+claims: []
+proofs: []
+required_for: []
+can_block: false
+prompt: "You are the deploy role in an Autonomous Programming Network."
