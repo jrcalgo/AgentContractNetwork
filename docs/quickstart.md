@@ -65,6 +65,12 @@ adapters:
     bin: claude
     args: ["-p"]
     model: claude-opus-4-20250514
+  cursor:
+    bin: cursor-agent
+    # --trust required: ACN worktrees are headless; without it cursor-agent
+    # blocks on Workspace Trust and exits without doing work.
+    args: ["--print", "--trust"]
+    model: cursor-grok-4.5
 ```
 
 Precedence: `--model` flag > node.yaml > network.yaml > CLI default.

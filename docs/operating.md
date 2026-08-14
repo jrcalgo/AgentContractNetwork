@@ -37,6 +37,7 @@ Each adapter uses `--model` by default; override with `adapters.<name>.model_fla
 - Display-only: the coding agent session is streamed to the terminal; stdin is never forwarded.
 - Between cycles the role process shows a waiting screen (network, role, head, model).
 - `acn up` forces `--attach=false` on spawned children (concurrent TUIs interleave). For a live view run `acn role run --role <r> --attach` in a separate terminal.
+- Cursor adapter defaults include `--trust` so headless worktrees do not block on Workspace Trust. If your `node.yaml` overrides `adapters.cursor.args`, keep `--trust` (or `--yolo` / `-f`) in that list.
 
 Inspect resolution with `acn adapter show`.
 

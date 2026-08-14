@@ -69,7 +69,9 @@ type Adapter interface {
 }
 
 var defaultBins = map[string]acnconfig.AdapterBinCfg{
-	"cursor":   {Bin: "cursor-agent", Args: []string{"--print"}},
+	// --trust: ACN worktrees are ephemeral and headless; cursor-agent otherwise
+	// blocks on an interactive Workspace Trust prompt that we cannot answer.
+	"cursor":   {Bin: "cursor-agent", Args: []string{"--print", "--trust"}},
 	"claude":   {Bin: "claude", Args: []string{"-p"}},
 	"codex":    {Bin: "codex", Args: []string{"exec"}},
 	"gemini":   {Bin: "gemini", Args: []string{}},
