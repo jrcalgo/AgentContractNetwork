@@ -1,11 +1,12 @@
+can_block: false
+claims:
+    - ui:**
+    - sdk:**
+proofs:
+    - typecheck
+    - unit
+    - playwright
+    - visual
+required_for: []
 role: frontend
 version: 1
-subscribes:
-  - acn.intent.>
-  - acn.prop.>
-  - acn.head
-claims: []
-proofs: []
-required_for: []
-can_block: false
-prompt: "You are the frontend role in an Autonomous Programming Network."

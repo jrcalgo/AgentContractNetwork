@@ -1,0 +1,310 @@
+version: 1
+network:
+    name: self-improve
+    id: sha256:983c0ffefbfa64876f08b67253624a5a522848e2fb0197dba538518005b327e9
+    epoch_length: 24h0m0s
+    clock_skew_tolerance: 5s
+    proposal_ttl: 4h0m0s
+    ref_retention: 720h0m0s
+    worktree_max_age: 24h0m0s
+identity:
+    repo: github.com/jrcalgo/AgentContractNetwork
+    repo_normalized: github.com/jrcalgo/AgentContractNetwork
+    branch: self-improvement
+    root_commit: 87ea3dc86d2480d12af27f15f62922637817043c
+    policy_pubkey: PS6aAziujRRfVggnaCcylZhoIM1OZ_ZHESOcY5_3ij-I
+    recovery_pubkey: RCJI0duWjr3ulqNTTUTKxmvFGRMRuOjQJie2KJbDR6FM
+mesh:
+    host: 127.0.0.1
+    client_port: 4222
+    cluster_port: 6222
+    stream: ACN
+    subject_prefix: acn
+    replicas: 1
+    max_age: 720h0m0s
+    max_bytes: 2147483648
+    tls: false
+    ca_file: ~/.agent-mq/tls/ca.crt
+    nkey_seed_file: ~/.agent-mq/nkeys/seed.nk
+leadership:
+    mode: ratio
+    ratio: 5
+    fixed_count: 1
+    max_leaders: 3
+    min_leaders: 1
+    domains:
+        - product
+        - platform
+        - ux
+    collision: council_majority
+    term: 1
+    challenge_threshold: 5000
+    excluded_roles:
+        - security
+        - performance
+roles:
+    architect:
+        count: 1
+        claims:
+            - ciac:**
+        proofs:
+            - ciac.check
+            - ciac.semantic
+            - ciac.sim
+        required_for: []
+        can_block: false
+    backend:
+        count: 3
+        claims:
+            - handler:**
+            - migration:**
+            - worker:**
+        proofs:
+            - unit
+            - integration
+            - lint
+        required_for: []
+        can_block: false
+    deploy:
+        count: 1
+        claims:
+            - rollout:**
+        proofs: []
+        required_for: []
+        can_block: false
+    docs:
+        count: 1
+        claims:
+            - docs:**
+        proofs: []
+        required_for: []
+        can_block: false
+    frontend:
+        count: 2
+        claims:
+            - ui:**
+            - sdk:**
+        proofs:
+            - typecheck
+            - unit
+            - playwright
+            - visual
+        required_for: []
+        can_block: false
+    historian:
+        count: 1
+        claims:
+            - memory:**
+        proofs: []
+        required_for: []
+        can_block: false
+    incident:
+        count: 1
+        claims:
+            - triage:**
+        proofs: []
+        required_for: []
+        can_block: false
+    performance:
+        count: 1
+        claims:
+            - review:**
+        proofs:
+            - bench
+        required_for:
+            - ciac:table*
+            - ciac:queue*
+            - ciac:index*
+        can_block: true
+    security:
+        count: 1
+        claims:
+            - review:**
+        proofs:
+            - lint
+            - audit
+        required_for:
+            - ciac:auth*
+            - ciac:authz*
+            - secret:**
+            - dep:**
+        can_block: true
+    test:
+        count: 1
+        claims:
+            - scenario:**
+            - test:**
+        proofs:
+            - unit
+            - integration
+        required_for: []
+        can_block: false
+work:
+    lease_ttl: 30m0s
+    lease_renew_interval: 5m0s
+    max_claims_per_agent: 2
+    reclaim_grace: 2m0s
+quorum:
+    internal:
+        attestations: 1
+        distinct_keys: true
+        exclude_proposer: true
+        vote: ""
+        max_reject_fraction: 0
+        migration_required: false
+        vote_window: 0s
+        supermajority: 0
+        recovery_key_required: false
+        canary_required: false
+    additive:
+        attestations: 2
+        distinct_keys: true
+        exclude_proposer: true
+        vote: ""
+        max_reject_fraction: 0
+        migration_required: false
+        vote_window: 0s
+        supermajority: 0
+        recovery_key_required: false
+        canary_required: false
+    breaking:
+        attestations: 2
+        distinct_keys: true
+        exclude_proposer: true
+        vote: majority_of_active_epoch_members
+        max_reject_fraction: 3400
+        migration_required: true
+        vote_window: 2h0m0s
+        supermajority: 0
+        recovery_key_required: false
+        canary_required: false
+    constitution:
+        attestations: 0
+        distinct_keys: false
+        exclude_proposer: false
+        vote: supermajority
+        max_reject_fraction: 0
+        migration_required: false
+        vote_window: 0s
+        supermajority: 6700
+        recovery_key_required: true
+        canary_required: false
+    runtime_patch:
+        attestations: 1
+        distinct_keys: true
+        exclude_proposer: true
+        vote: ""
+        max_reject_fraction: 0
+        migration_required: false
+        vote_window: 0s
+        supermajority: 0
+        recovery_key_required: false
+        canary_required: false
+    runtime_minor:
+        attestations: 2
+        distinct_keys: true
+        exclude_proposer: true
+        vote: majority_of_active_epoch_members
+        max_reject_fraction: 0
+        migration_required: false
+        vote_window: 0s
+        supermajority: 0
+        recovery_key_required: false
+        canary_required: false
+    runtime_major:
+        attestations: 3
+        distinct_keys: true
+        exclude_proposer: true
+        vote: majority_of_active_epoch_members
+        max_reject_fraction: 0
+        migration_required: true
+        vote_window: 0s
+        supermajority: 0
+        recovery_key_required: false
+        canary_required: true
+proofs:
+    required_by_kind:
+        code:
+            - unit
+            - lint
+        contract:
+            - ciac.check
+            - ciac.semantic
+            - ciac.sim
+        runtime:
+            - unit
+            - integration
+            - compat
+        ui:
+            - typecheck
+            - unit
+            - playwright
+    deterministic_kinds:
+        - ciac.check
+        - ciac.semantic
+        - ciac.sim
+        - ciac.build
+    timeout_default: 15m0s
+deploy:
+    enabled: false
+    targets:
+        dev:
+            mode: compose
+            auto: always
+            soak: 0s
+            health_budget:
+                error_rate_max_bp: 0
+                p95_latency_ms_max: 0
+                window: 0s
+                min_sample: 0
+        prod:
+            mode: k8s
+            auto: majority_and_health
+            soak: 30m0s
+            health_budget:
+                error_rate_max_bp: 200
+                p95_latency_ms_max: 800
+                window: 10m0s
+                min_sample: 100
+        staging:
+            mode: compose
+            auto: tests_green
+            soak: 15m0s
+            health_budget:
+                error_rate_max_bp: 0
+                p95_latency_ms_max: 0
+                window: 0s
+                min_sample: 0
+    rollback:
+        automatic: true
+        max_attempts_per_head: 2
+        cooldown: 20m0s
+runtime:
+    self_improvement: true
+    channel: stable
+    canary_rings:
+        - 1
+        - 25
+        - 100
+    soak: 30m0s
+    min_supported: 1.0.0
+    build_from_source: true
+adapters:
+    preference:
+        - cursor
+        - claude
+        - codex
+        - gemini
+        - opencode
+        - generic
+    models: {}
+    timeout: 20m0s
+    budget:
+        max_runs_per_hour: 20
+        max_tokens_per_run: 200000
+    generic:
+        argv: []
+observability:
+    metrics_port: 9464
+    log_level: info
+    archive_interval: 6h0m0s

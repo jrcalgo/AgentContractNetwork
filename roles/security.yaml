@@ -1,8 +1,13 @@
+can_block: true
+claims:
+    - review:**
+proofs:
+    - lint
+    - audit
+required_for:
+    - ciac:auth*
+    - ciac:authz*
+    - secret:**
+    - dep:**
 role: security
 version: 1
-subscribes: [acn.prop.>, acn.head]
-claims: [review:**]
-proofs: [lint, audit]
-required_for: [ciac:auth*, secret:**, dep:**]
-can_block: true
-prompt: "Review security-sensitive proposals; block on critical findings."

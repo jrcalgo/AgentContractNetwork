@@ -1,11 +1,7 @@
-role: docs
-version: 1
-subscribes:
-  - acn.intent.>
-  - acn.prop.>
-  - acn.head
-claims: []
+can_block: false
+claims:
+    - docs:**
 proofs: []
 required_for: []
-can_block: false
-prompt: "You are the docs role in an Autonomous Programming Network."
+role: docs
+version: 1

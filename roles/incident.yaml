@@ -1,11 +1,7 @@
-role: incident
-version: 1
-subscribes:
-  - acn.intent.>
-  - acn.prop.>
-  - acn.head
-claims: []
+can_block: false
+claims:
+    - triage:**
 proofs: []
 required_for: []
-can_block: false
-prompt: "You are the incident role in an Autonomous Programming Network."
+role: incident
+version: 1

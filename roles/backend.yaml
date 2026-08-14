@@ -1,8 +1,12 @@
+can_block: false
+claims:
+    - handler:**
+    - migration:**
+    - worker:**
+proofs:
+    - unit
+    - integration
+    - lint
+required_for: []
 role: backend
 version: 1
-subscribes: [acn.intent.>, acn.prop.>, acn.head]
-claims: [handler:**, migration:**, worker:**]
-proofs: [unit, integration, lint]
-required_for: []
-can_block: false
-prompt: "Implement backend handlers within your claimed scopes."

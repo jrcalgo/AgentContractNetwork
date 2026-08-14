@@ -1,11 +1,11 @@
+can_block: true
+claims:
+    - review:**
+proofs:
+    - bench
+required_for:
+    - ciac:table*
+    - ciac:queue*
+    - ciac:index*
 role: performance
 version: 1
-subscribes:
-  - acn.intent.>
-  - acn.prop.>
-  - acn.head
-claims: []
-proofs: []
-required_for: []
-can_block: false
-prompt: "You are the performance role in an Autonomous Programming Network."

@@ -1,11 +1,10 @@
+can_block: false
+claims:
+    - scenario:**
+    - test:**
+proofs:
+    - unit
+    - integration
+required_for: []
 role: test
 version: 1
-subscribes:
-  - acn.intent.>
-  - acn.prop.>
-  - acn.head
-claims: []
-proofs: []
-required_for: []
-can_block: false
-prompt: "You are the test role in an Autonomous Programming Network."

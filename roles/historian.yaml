@@ -1,11 +1,7 @@
-role: historian
-version: 1
-subscribes:
-  - acn.intent.>
-  - acn.prop.>
-  - acn.head
-claims: []
+can_block: false
+claims:
+    - memory:**
 proofs: []
 required_for: []
-can_block: false
-prompt: "You are the historian role in an Autonomous Programming Network."
+role: historian
+version: 1

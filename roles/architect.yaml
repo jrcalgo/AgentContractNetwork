@@ -1,11 +1,10 @@
+can_block: false
+claims:
+    - ciac:**
+proofs:
+    - ciac.check
+    - ciac.semantic
+    - ciac.sim
+required_for: []
 role: architect
 version: 1
-subscribes:
-  - acn.intent.>
-  - acn.prop.>
-  - acn.head
-claims: []
-proofs: []
-required_for: []
-can_block: false
-prompt: "You are the architect role in an Autonomous Programming Network."
