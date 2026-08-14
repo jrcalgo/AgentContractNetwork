@@ -41,7 +41,7 @@ func DefaultNode(hostname string) NodeConfig {
 			Peers:       []string{},
 		},
 		Adapters: map[string]AdapterBinCfg{
-			"cursor": {Bin: "cursor-agent", Args: []string{"--print"}},
+			"cursor": {Bin: "cursor-agent", Args: []string{"--print", "--trust"}},
 		},
 		Paths: PathsSection{
 			Worktrees: "~/.acn/worktrees",
